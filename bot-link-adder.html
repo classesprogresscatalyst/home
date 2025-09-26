@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Telegram Link Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 360px;
+    }
+    h2 {
+      margin: 0 0 15px 0;
+      font-size: 20px;
+      text-align: center;
+      color: #333;
+    }
+    label {
+      font-size: 14px;
+      color: #555;
+      margin-top: 10px;
+      display: block;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 12px;
+      background: #007bff;
+      border: none;
+      color: white;
+      font-size: 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .output {
+      margin-top: 12px;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 14px;
+      color: #333;
+      word-break: break-all;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .row button {
+      flex: 1;
+      background: #28a745;
+    }
+    .row button:last-child {
+      background: #17a2b8;
+    }
+    .row button:hover:first-child {
+      background: #1e7e34;
+    }
+    .row button:hover:last-child {
+      background: #117a8b;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Telegram Link Generator</h2>
+
+    <label>Bot Username (without @)</label>
+    <input id="bot" value="Mooviehubbot" />
+
+    <label>Start Post Link</label>
+    <input id="post" placeholder="e.g. https://t.me/c/2573368807/868" />
+
+    <label>End Post Link (optional)</label>
+    <input id="endpost" placeholder="e.g. https://t.me/c/2573368807/872" />
+
+    <button id="gen">Generate Link</button>
+
+    <div class="output" id="out">Link will appear here</div>
+
+    <div class="row">
+      <button id="copy">Copy</button>
+      <button id="open">Open</button>
+    </div>
+  </div>
+
+  <script>
+    const botEl = document.getElementById('bot');
+    const postEl = document.getElementById('post');
+    const endPostEl = document.getElementById('endpost');
+    const out = document.getElementById('out');
+    const gen = document.getElementById('gen');
+    const copyBtn = document.getElementById('copy');
+    const openBtn = document.getElementById('open');
+
+    function extractId(link){
+      if(!link) return '';
+      const parts = link.trim().split('/');
+      return parts[parts.length - 1] || '';
+    }
+
+    function makeLink(){
+      const bot = (botEl.value || 'Mooviehubbot').trim().replace(/^@+/, '');
+      const startId = extractId(postEl.value);
+      const endId = extractId(endPostEl.value);
+
+      if(!startId) return 'Please paste a valid Start Post link';
+
+      const idPart = endId ? `${startId}-${endId}` : startId;
+
+      return `https://t.me/${bot}?start=${encodeURIComponent(idPart)}`;
+    }
+
+    gen.addEventListener('click', ()=>{
+      out.textContent = makeLink();
+    });
+
+    copyBtn.addEventListener('click', async ()=>{
+      const txt = makeLink();
+      if(txt.startsWith('Please')) return alert(txt);
+      try{
+        await navigator.clipboard.writeText(txt);
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(()=> copyBtn.textContent = 'Copy',1200);
+      }catch(e){
+        prompt('Copy this link:', txt);
+      }
+    });
+
+    openBtn.addEventListener('click', ()=>{
+      const txt = makeLink();
+      if(txt.startsWith('Please')) return alert(txt);
+      window.open(txt, '_blank');
+    });
+  </script>
+</body>
+</html>
